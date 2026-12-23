@@ -1,0 +1,73 @@
+---
+layout: default
+title: Examples
+description: "Every runnable example in OpenShift Local (CRC) on Fedora, with its source directory and the section that walks through it."
+permalink: /examples/
+---
+
+{%- assign repo_tree = "https://github.com/" | append: site.github_username | append: "/" | append: site.github_repo | append: "/tree/main/examples/" -%}
+
+<section class="section">
+  <div class="container container-prose">
+    <span class="hero__eyebrow">Examples</span>
+    <h1>Runnable examples, with source.</h1>
+    <p class="hero__lead">
+      Each example is a self-contained directory under <code>examples/</code> in the
+      repository, with a <code>README.md</code> and the manifests and scripts it
+      applies. Start the cluster first (<a href="{{ '/docs/03-starting-crc/' | relative_url }}">§3</a>),
+      then run the example from the section that introduces it.
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container container-prose">
+    <h2>Main tutorial</h2>
+    <table>
+      <thead>
+        <tr><th>Section</th><th>Example</th><th>Source</th></tr>
+      </thead>
+      <tbody>
+        {%- assign main_examples = "05-deploying,06-routes" | split: "," -%}
+        {%- for name in main_examples -%}
+          {%- assign doc_url = "/docs/" | append: name | append: "/" -%}
+          {%- assign doc = site.docs | where: "url", doc_url | first -%}
+          {%- unless doc -%}{%- continue -%}{%- endunless -%}
+        <tr>
+          <td>§{{ doc.order }}</td>
+          <td><a href="{{ doc.url | relative_url }}">{{ doc.title }}</a></td>
+          <td><a href="{{ repo_tree }}{{ name }}"><code>examples/{{ name }}/</code></a></td>
+        </tr>
+        {%- endfor -%}
+      </tbody>
+    </table>
+
+    <h2>Kubernetes patterns on OpenShift</h2>
+    <p>
+      Build the service images once with
+      <code>examples/appendix-patterns/scripts/build-and-push.sh</code>, as the
+      <a href="{{ repo_tree }}appendix-patterns">appendix README</a> describes; every
+      pattern then applies against them.
+    </p>
+    <table>
+      <thead>
+        <tr><th>#</th><th>Pattern</th><th>Family</th><th>Source</th></tr>
+      </thead>
+      <tbody>
+        {%- assign patterns = site.appendix | where_exp: "d", "d.path contains 'k8s-patterns/'" | sort: "order" -%}
+        {%- for doc in patterns -%}
+          {%- comment -%} The index and the DO280/EX280 crosswalk have no example directory. {%- endcomment -%}
+          {%- if doc.order == 0 or doc.slug contains "crosswalk" -%}{%- continue -%}{%- endif -%}
+          {%- assign prefix = doc.slug | split: "-" | first | append: "-" -%}
+          {%- assign name = doc.slug | remove_first: prefix -%}
+        <tr>
+          <td>{{ doc.order }}</td>
+          <td><a href="{{ doc.url | relative_url }}">{{ doc.title }}</a></td>
+          <td>{{ doc.part }}</td>
+          <td><a href="{{ repo_tree }}appendix-patterns/{{ name }}"><code>appendix-patterns/{{ name }}/</code></a></td>
+        </tr>
+        {%- endfor -%}
+      </tbody>
+    </table>
+  </div>
+</section>
